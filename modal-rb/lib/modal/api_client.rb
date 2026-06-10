@@ -11,8 +11,22 @@ module Modal
       GRPC::Core::StatusCodes::UNKNOWN
     ])
 
-    def initialize
-      @profile = Config.profile
+    attr_reader :profile, :stub
+
+    def self.from_credentials(token_id:, token_secret:, server_url: Config::DEFAULT_SERVER_URL, environment: nil, image_builder_version: Config::DEFAULT_IMAGE_BUILDER_VERSION)
+      new(
+        profile: Config.profile_from_credentials(
+          token_id: token_id,
+          token_secret: token_secret,
+          server_url: server_url,
+          environment: environment,
+          image_builder_version: image_builder_version
+        )
+      )
+    end
+
+    def initialize(profile: Config.profile)
+      @profile = profile
       target, credentials = parse_server_url(@profile[:server_url])
 
       @stub = Modal::Client::ModalClient::Stub.new(
@@ -61,8 +75,6 @@ module Modal
           else
             raise convert_grpc_error(e)
           end
-        rescue => e
-          raise e
         end
       end
     end
@@ -104,8 +116,11 @@ module Modal
     end
   end
 
-  @client = ApiClient.new
   def self.client
-    @client
+    @client ||= ApiClient.new
+  end
+
+  def self.client=(client)
+    @client = client
   end
 end
