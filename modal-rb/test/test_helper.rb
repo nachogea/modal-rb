@@ -59,7 +59,8 @@ module TestHelper
 
     File.write(TEST_MODAL_TOML, toml_content)
 
-    Modal::Config.instance_variable_set(:@profile, Modal::Config.get_profile("modal-rb-test"))
+    Modal::Config.profile = Modal::Config.get_profile("modal-rb-test")
+    Modal.client = nil
   end
 
   def cleanup_modal_test_environment

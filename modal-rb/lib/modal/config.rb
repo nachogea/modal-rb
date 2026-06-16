@@ -4,6 +4,8 @@ require "fileutils"
 module Modal
   module Config
     CONFIG_FILE = File.join(Dir.home, ".modal.toml")
+    DEFAULT_SERVER_URL = "https://api.modal.com"
+    DEFAULT_IMAGE_BUILDER_VERSION = "2024.10"
 
     def self.read_config_file
       if File.exist?(CONFIG_FILE)
@@ -34,11 +36,11 @@ module Modal
 
       profile_data = profile_name ? (config[profile_name] || {}) : {}
 
-      server_url = ENV["MODAL_SERVER_URL"] || profile_data["server_url"] || "https://api.modal.com"
+      server_url = ENV["MODAL_SERVER_URL"] || profile_data["server_url"] || DEFAULT_SERVER_URL
       token_id = ENV["MODAL_TOKEN_ID"] || profile_data["token_id"]
       token_secret = ENV["MODAL_TOKEN_SECRET"] || profile_data["token_secret"]
       environment = ENV["MODAL_ENVIRONMENT"] || profile_data["environment"]
-      image_builder_version = ENV["MODAL_IMAGE_BUILDER_VERSION"] || profile_data["image_builder_version"] || "2024.10"
+      image_builder_version = ENV["MODAL_IMAGE_BUILDER_VERSION"] || profile_data["image_builder_version"] || DEFAULT_IMAGE_BUILDER_VERSION
 
       unless token_id && token_secret
         raise "Profile \"#{profile_name}\" is missing token_id or token_secret. Please set them in .modal.toml or as environment variables."
@@ -58,12 +60,25 @@ module Modal
     end
 
     def self.image_builder_version(version = nil)
-      version || profile[:image_builder_version] || "2024.10"
+      version || profile[:image_builder_version] || DEFAULT_IMAGE_BUILDER_VERSION
     end
 
-    @profile = get_profile
     def self.profile
-      @profile
+      @profile ||= get_profile
+    end
+
+    def self.profile=(profile)
+      @profile = profile
+    end
+
+    def self.profile_from_credentials(token_id:, token_secret:, server_url: DEFAULT_SERVER_URL, environment: nil, image_builder_version: DEFAULT_IMAGE_BUILDER_VERSION)
+      {
+        server_url: server_url,
+        token_id: token_id,
+        token_secret: token_secret,
+        environment: environment,
+        image_builder_version: image_builder_version
+      }
     end
   end
 end
