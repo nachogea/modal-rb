@@ -5,6 +5,7 @@ module Modal
   require "modal/errors"
   require "modal/config"
   require "modal/api_client"
+  require "modal/billing"
   require "modal/app"
   require "modal/cls"
   require "modal/image"
